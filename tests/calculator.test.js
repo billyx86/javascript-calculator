@@ -73,6 +73,16 @@ function loadCalculator() {
     return { screen, press, byId };
 }
 
+test("has a responsive viewport meta tag", () => {
+    const html = readFileSync(
+        path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "index.html"),
+        "utf8"
+    );
+    const m = html.match(/<meta[^>]*name=["']viewport["'][^>]*>/i);
+    assert.ok(m, "no viewport meta tag — on phones the page renders at desktop width and the button grid overflows");
+    assert.match(m[0], /width=device-width/i, "viewport should use width=device-width");
+});
+
 test("division by zero shows Error, not Infinity", () => {
     const { screen, press } = loadCalculator();
     press("5"); press("/"); press("0"); press("=");
