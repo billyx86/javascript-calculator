@@ -6,6 +6,7 @@ const equalsSign = document.getElementById("=");
 
 const clearScreen = document.getElementById("C");
 const clearMemory = document.getElementById("AC");
+const signButton = document.getElementById("sign");
 
 const calcScreen = document.getElementById("calcScreen");
 const numberButton = document.querySelectorAll(".num-button");
@@ -47,10 +48,31 @@ function operate(num1, num2, operation) {
     }
 }
 
+// Writes a computed result to the screen. A non-finite value (division by
+// zero) shows "Error" and resets the calculator state; a non-numeric value
+// means no operation was pending, so the current entry is just normalised.
+function displayResult(value) {
+    if (typeof value !== "number") {
+        calcScreen.textContent = parseFloat(value);
+        return;
+    }
+    if (!isFinite(value)) {
+        calcScreen.textContent = "Error";
+        initialNumber = 0;
+        secondNumber = 0;
+        currentOperation = "0";
+        screenReset = true;
+        return;
+    }
+    calcScreen.textContent = parseFloat(value.toFixed(11));
+}
+
 plusSign.addEventListener("click", function() {
+    if (calcScreen.textContent === "Error") return;
     if(initialNumber !== 0) {
         secondNumber = parseFloat(calcScreen.textContent);
-        calcScreen.textContent = parseFloat(operate(initialNumber, secondNumber, currentOperation).toFixed(11));
+        displayResult(operate(initialNumber, secondNumber, currentOperation));
+        if (calcScreen.textContent === "Error") return;
     }
     initialNumber = parseFloat(calcScreen.textContent);
     currentOperation = "add";
@@ -58,9 +80,11 @@ plusSign.addEventListener("click", function() {
 })
 
 subtractSign.addEventListener("click", function() {
+    if (calcScreen.textContent === "Error") return;
     if(initialNumber !== 0) {
         secondNumber = parseFloat(calcScreen.textContent);
-        calcScreen.textContent = parseFloat(operate(initialNumber, secondNumber, currentOperation).toFixed(11));
+        displayResult(operate(initialNumber, secondNumber, currentOperation));
+        if (calcScreen.textContent === "Error") return;
     }
     initialNumber = parseFloat(calcScreen.textContent);
     currentOperation = "subtract";
@@ -68,9 +92,11 @@ subtractSign.addEventListener("click", function() {
 })
 
 multiplySign.addEventListener("click", function() {
+    if (calcScreen.textContent === "Error") return;
     if(initialNumber !== 0) {
         secondNumber = parseFloat(calcScreen.textContent);
-        calcScreen.textContent = parseFloat(operate(initialNumber, secondNumber, currentOperation).toFixed(11));
+        displayResult(operate(initialNumber, secondNumber, currentOperation));
+        if (calcScreen.textContent === "Error") return;
     }
     initialNumber = parseFloat(calcScreen.textContent);
     currentOperation = "multiply";
@@ -78,9 +104,11 @@ multiplySign.addEventListener("click", function() {
 })
 
 divideSign.addEventListener("click", function() {
+    if (calcScreen.textContent === "Error") return;
     if(initialNumber !== 0) {
         secondNumber = parseFloat(calcScreen.textContent);
-        calcScreen.textContent = parseFloat(operate(initialNumber, secondNumber, currentOperation).toFixed(11));
+        displayResult(operate(initialNumber, secondNumber, currentOperation));
+        if (calcScreen.textContent === "Error") return;
     }
     initialNumber = parseFloat(calcScreen.textContent);
     currentOperation = "divide";
@@ -88,8 +116,9 @@ divideSign.addEventListener("click", function() {
 })
 
 equalsSign.addEventListener("click", function() {
+    if (calcScreen.textContent === "Error") return;
     secondNumber = parseFloat(calcScreen.textContent);
-    calcScreen.textContent = parseFloat(operate(initialNumber, secondNumber, currentOperation).toFixed(11));
+    displayResult(operate(initialNumber, secondNumber, currentOperation));
     initialNumber = 0;
     secondNumber = 0;
     currentOperation = "0";
@@ -109,6 +138,11 @@ clearMemory.addEventListener("click", function() {
     screenReset = true;
 })
 
+signButton.addEventListener("click", function() {
+    if (calcScreen.textContent === "Error" || calcScreen.textContent === "0") return;
+    calcScreen.textContent = parseFloat((-parseFloat(calcScreen.textContent)).toFixed(11));
+})
+
 for (let i = 0; i < numberButton.length; i++) {
     numberButton[i].addEventListener("click", function() {
         if (calcScreen.textContent.length <= 18 || screenReset === true) {
@@ -123,6 +157,10 @@ for (let i = 0; i < numberButton.length; i++) {
 }
 
 decimalButton.addEventListener("click", function() {
+    if (calcScreen.textContent === "Error") {
+        calcScreen.textContent = "0";
+        screenReset = true;
+    }
     if(!calcScreen.textContent.includes(".")) {
         calcScreen.textContent += decimalButton.textContent;
         screenReset = false;
