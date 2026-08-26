@@ -1,0 +1,10 @@
+{
+  "name": "javascript-calculator",
+  "version": "1.0.0",
+  "description": "A basic web-based calculator written in JavaScript.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  }
+}
