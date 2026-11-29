@@ -8,34 +8,34 @@
     <script src="script.js" defer></script>
   </head>
   <body>
-    <div id="calcScreen">0</div>
+    <div id="calcScreen" role="status" aria-live="polite" aria-atomic="true" aria-label="Calculator display">0</div>
     <div id="buttonContainer">
       <div id="column1" class="column">
-        <button id="AC" class="button">AC</button>
+        <button id="AC" class="button" aria-label="all clear">AC</button>
         <button id="7" class="num-button">7</button>
         <button id="4" class="num-button">4</button>
         <button id="1" class="num-button">1</button>
         <button id="0" class="num-button">0</button>
       </div>
       <div id="column2" class="column">
-        <button id="C" class="button">C</button>
+        <button id="C" class="button" aria-label="clear entry">C</button>
         <button id="8" class="num-button">8</button>
         <button id="5" class="num-button">5</button>
         <button id="2" class="num-button">2</button>
-        <button id="." class="decimal-button">.</button>
+        <button id="." class="decimal-button" aria-label="decimal point">.</button>
       </div>
       <div id="column3" class="column">
         <button id="9" class="num-button">9</button>
         <button id="6" class="num-button">6</button>
         <button id="3" class="num-button">3</button>
-        <button id="=" class="equals-button">=</button>
+        <button id="=" class="equals-button" aria-label="equals">=</button>
       </div>
       <div id="column4" class="column">
-        <button id="sign" class="button">+/-</button>
-        <button id="/" class="button">/</button>
-        <button id="x" class="button">x</button>
-        <button id="-" class="button">-</button>
-        <button id="+" class="button">+</button>
+        <button id="sign" class="button" aria-label="toggle sign">+/-</button>
+        <button id="/" class="button" aria-label="divide">/</button>
+        <button id="x" class="button" aria-label="multiply">x</button>
+        <button id="-" class="button" aria-label="subtract">-</button>
+        <button id="+" class="button" aria-label="add">+</button>
       </div>
     </div>
   </body>
