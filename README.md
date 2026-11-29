@@ -9,18 +9,36 @@ division by zero.
 
 Just open `index.html` in a browser — no build step required.
 
-| Key      | Action                          |
-|----------|---------------------------------|
-| `0`–`9`  | Enter digits (18-char limit)    |
-| `.`      | Decimal point                   |
-| `+ - x /`| Choose the operation            |
-| `=`      | Evaluate the running operation  |
-| `C`      | Clear the display               |
-| `AC`     | Clear display **and** state     |
-| `+/-`    | Flip the sign of the display    |
+| Keypad button | Action                          |
+|---------------|---------------------------------|
+| `0`–`9`       | Enter digits (18-char limit)    |
+| `.`           | Decimal point                   |
+| `+ - x /`     | Choose the operation            |
+| `=`           | Evaluate the running operation  |
+| `C`           | Clear the display               |
+| `AC`          | Clear display **and** state     |
+| `+/-`         | Flip the sign of the display    |
 
 Division by zero (and any other non-finite result) shows `Error`; press
 `C` or `AC` to get out of it.
+
+### Physical keyboard
+
+The same buttons are reachable from the keyboard, so the calculator is
+usable without a pointer:
+
+| Key                        | Action                          |
+|----------------------------|---------------------------------|
+| `0`–`9`, `.`               | Enter digits / decimal point    |
+| `+` `-` `*` `/`            | Choose the operation (`x`/`X` also multiply) |
+| `Enter` or `=`             | Evaluate                        |
+| `Delete` or `c`            | Clear the display (`C`)         |
+| `Escape`                   | Clear display and state (`AC`)  |
+
+Handled keys call `preventDefault()`; every other key is left alone, so
+`Tab`, `F5` and browser shortcuts keep working. Key events are ignored
+while the user is typing in an input, textarea or contenteditable element,
+and while a Ctrl/Cmd/Alt modifier is held.
 
 ## Tests
 

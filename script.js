@@ -14,7 +14,8 @@ const decimalButton = document.querySelector(".decimal-button");
 
 let screenReset = false;
 let currentOperation = "0";
-let initialNumber = 0;
+// null marks "no pending operand" so 0 can be chained as a valid first operand (#11).
+let initialNumber = null;
 let secondNumber = 0;
 
 function add(num1, num2) {
@@ -58,7 +59,7 @@ function displayResult(value) {
     }
     if (!isFinite(value)) {
         calcScreen.textContent = "Error";
-        initialNumber = 0;
+        initialNumber = null;
         secondNumber = 0;
         currentOperation = "0";
         screenReset = true;
@@ -67,76 +68,58 @@ function displayResult(value) {
     calcScreen.textContent = parseFloat(value.toFixed(11));
 }
 
-plusSign.addEventListener("click", function() {
+// Applies any pending operation before storing the next operator. Uses null
+// instead of 0 as the empty sentinel so zero-operand chaining works (#11).
+function applyOperator(op) {
     if (calcScreen.textContent === "Error") return;
-    if(initialNumber !== 0) {
+    if (initialNumber !== null) {
         secondNumber = parseFloat(calcScreen.textContent);
         displayResult(operate(initialNumber, secondNumber, currentOperation));
         if (calcScreen.textContent === "Error") return;
     }
     initialNumber = parseFloat(calcScreen.textContent);
-    currentOperation = "add";
+    currentOperation = op;
     screenReset = true;
-})
+}
+
+plusSign.addEventListener("click", function() {
+    applyOperator("add");
+});
 
 subtractSign.addEventListener("click", function() {
-    if (calcScreen.textContent === "Error") return;
-    if(initialNumber !== 0) {
-        secondNumber = parseFloat(calcScreen.textContent);
-        displayResult(operate(initialNumber, secondNumber, currentOperation));
-        if (calcScreen.textContent === "Error") return;
-    }
-    initialNumber = parseFloat(calcScreen.textContent);
-    currentOperation = "subtract";
-    screenReset = true;
-})
+    applyOperator("subtract");
+});
 
 multiplySign.addEventListener("click", function() {
-    if (calcScreen.textContent === "Error") return;
-    if(initialNumber !== 0) {
-        secondNumber = parseFloat(calcScreen.textContent);
-        displayResult(operate(initialNumber, secondNumber, currentOperation));
-        if (calcScreen.textContent === "Error") return;
-    }
-    initialNumber = parseFloat(calcScreen.textContent);
-    currentOperation = "multiply";
-    screenReset = true;
-})
+    applyOperator("multiply");
+});
 
 divideSign.addEventListener("click", function() {
-    if (calcScreen.textContent === "Error") return;
-    if(initialNumber !== 0) {
-        secondNumber = parseFloat(calcScreen.textContent);
-        displayResult(operate(initialNumber, secondNumber, currentOperation));
-        if (calcScreen.textContent === "Error") return;
-    }
-    initialNumber = parseFloat(calcScreen.textContent);
-    currentOperation = "divide";
-    screenReset = true;
-})
+    applyOperator("divide");
+});
 
 equalsSign.addEventListener("click", function() {
     if (calcScreen.textContent === "Error") return;
     secondNumber = parseFloat(calcScreen.textContent);
     displayResult(operate(initialNumber, secondNumber, currentOperation));
-    initialNumber = 0;
+    initialNumber = null;
     secondNumber = 0;
     currentOperation = "0";
     screenReset = true;
-})
+});
 
 clearScreen.addEventListener("click", function() {
     calcScreen.textContent = "0";
     screenReset = true;
-})
+});
 
 clearMemory.addEventListener("click", function() {
     calcScreen.textContent = "0";
-    initialNumber = 0;
+    initialNumber = null;
     secondNumber = 0;
     currentOperation = "0";
     screenReset = true;
-})
+});
 
 signButton.addEventListener("click", function() {
     if (calcScreen.textContent === "Error" || calcScreen.textContent === "0") return;
@@ -165,4 +148,58 @@ decimalButton.addEventListener("click", function() {
         calcScreen.textContent += decimalButton.textContent;
         screenReset = false;
     }
-})
+});
+
+// Maps physical keyboard keys to existing calculator button ids (#10).
+const KEY_TO_BUTTON_ID = {
+    "0": "0",
+    "1": "1",
+    "2": "2",
+    "3": "3",
+    "4": "4",
+    "5": "5",
+    "6": "6",
+    "7": "7",
+    "8": "8",
+    "9": "9",
+    ".": ".",
+    "+": "+",
+    "-": "-",
+    "/": "/",
+    "*": "x",
+    "x": "x",
+    "X": "x",
+    "Enter": "=",
+    "=": "=",
+    "Escape": "AC",
+    "Delete": "C",
+    "c": "C",
+    "C": "C"
+};
+
+function press(id) {
+    document.getElementById(id)?.click();
+}
+
+document.addEventListener("keydown", function(event) {
+    if (event.ctrlKey || event.metaKey || event.altKey) {
+        return;
+    }
+    const target = event.target;
+    if (target) {
+        const tag = target.tagName ? target.tagName.toUpperCase() : "";
+        if (
+            tag === "INPUT" ||
+            tag === "TEXTAREA" ||
+            target.isContentEditable ||
+            target.contentEditable === "true"
+        ) {
+            return;
+        }
+    }
+    if (!Object.prototype.hasOwnProperty.call(KEY_TO_BUTTON_ID, event.key)) {
+        return;
+    }
+    event.preventDefault();
+    press(KEY_TO_BUTTON_ID[event.key]);
+});
