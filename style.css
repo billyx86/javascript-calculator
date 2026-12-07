@@ -47,6 +47,14 @@ button:active {
     background-color: gray;
 }
 
+button:focus-visible {
+    outline: 3px solid #005fcc;
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px #ffffff;
+    position: relative;
+    z-index: 1;
+}
+
 .button {
     background-color: #b56700;
 }

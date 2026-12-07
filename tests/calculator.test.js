@@ -371,3 +371,24 @@ test("Error resets pending state after 0 / 0 = (#11)", () => {
     press("4"); press("+"); press("1"); press("=");
     assert.equal(screen(), 5);
 });
+
+// (#13) Visible keyboard focus indicator on buttons.
+test("style.css defines a :focus-visible rule for buttons with outline/box-shadow (#13)", () => {
+    const css = readFileSync(
+        path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "style.css"),
+        "utf8"
+    );
+    const match = css.match(/([^{}]+:focus-visible[^{}]*)\{([^}]*)\}/);
+    assert.ok(match, "expected a :focus-visible rule in style.css");
+    const [, selector, body] = match;
+    assert.match(
+        selector,
+        /(?:^|[,\s])(button|\.(?:num-|decimal-|equals-)?button):focus-visible\b/,
+        "expected :focus-visible selector to target calculator buttons"
+    );
+    assert.match(
+        body,
+        /\b(outline|box-shadow)\s*:/,
+        "expected :focus-visible rule to declare outline or box-shadow"
+    );
+});
