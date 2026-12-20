@@ -40,11 +40,37 @@ Handled keys call `preventDefault()`; every other key is left alone, so
 while the user is typing in an input, textarea or contenteditable element,
 and while a Ctrl/Cmd/Alt modifier is held.
 
+## Page metadata & share image
+
+`index.html` declares a `<meta name="description">`, a canonical link to
+`https://billyx86.github.io/javascript-calculator/`, a hand-authored SVG
+favicon (`favicon.svg`, also linked as `apple-touch-icon`), and Open Graph /
+Twitter Card tags referencing `og-image.png` (1200×630).
+
+`og-image.png` is committed to the repository and can be regenerated
+deterministically with Python 3 and [Pillow](https://python-pillow.org/):
+
+```sh
+python3 scripts/make-og-image.py --out og-image.png
+```
+
+To render a preview without overwriting the committed image:
+
+```sh
+python3 scripts/make-og-image.py --out /tmp/og-preview.png
+```
+
 ## Tests
 
-The project ships with a `node:test` suite that loads the real `script.js`
-against a minimal in-memory DOM built from the real `index.html`, so the
-tests drive the exact button ids the page exposes:
+The project ships with a `node:test` suite covering two areas:
+
+- `tests/calculator.test.js` — loads the real `script.js` against a minimal
+  in-memory DOM built from `index.html`, exercising the exact button ids,
+  keyboard bindings, and accessibility attributes the page exposes.
+- `tests/head.test.js` — verifies `<head>` metadata (charset, viewport,
+  title, description, canonical, Open Graph, and Twitter Card tags), confirms
+  every local head `href`/`src` and favicon resolves to a committed file, and
+  checks that `og-image.png`'s PNG IHDR dimensions match `1200×630`.
 
 ```sh
 npm test
@@ -52,7 +78,11 @@ npm test
 
 ## Project structure
 
-- `index.html` — page markup (the calculator grid)
+- `index.html` — page markup (calculator grid, head metadata, favicon and social tags)
 - `style.css` — styling
 - `script.js` — calculator logic
-- `tests/calculator.test.js` — unit tests for the logic above
+- `favicon.svg` — hand-authored SVG calculator favicon
+- `og-image.png` — 1200×630 Open Graph / Twitter share card image
+- `scripts/make-og-image.py` — deterministic Python 3 + Pillow generator for `og-image.png`
+- `tests/calculator.test.js` — unit tests for calculator logic, keyboard support, and a11y
+- `tests/head.test.js` — unit tests for `<head>` metadata, favicon, local assets, and `og-image.png`
